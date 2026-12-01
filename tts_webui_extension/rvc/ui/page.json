@@ -1,0 +1,308 @@
+{
+  "schema": 1,
+  "id": "rvc-tts",
+  "title": "RVC",
+  "state": {
+    "pitch_up_key": 0,
+    "original_audio": "",
+    "index": "",
+    "pitch_collection_method": "harvest",
+    "model": "",
+    "search_feature_ratio": 0.66,
+    "device": "cuda:0",
+    "use_half_precision_model": false,
+    "filter_radius_pitch": 3,
+    "resample_sample_rate": 0,
+    "voice_envelope_normalizaiton": 0.5,
+    "protect_breath_sounds": 0.33,
+    "refresh": 0
+  },
+  "history": "rvc-tts",
+  "data": {
+    "models": {
+      "source": "ext:models",
+      "deps": [
+        "refresh"
+      ]
+    },
+    "indexes": {
+      "source": "ext:indexes",
+      "deps": [
+        "refresh"
+      ]
+    }
+  },
+  "calls": {
+    "ext": [
+      "generate",
+      "indexes",
+      "models",
+      "open_indexes",
+      "open_models"
+    ],
+    "host": [
+      "state.patch"
+    ],
+    "logic": []
+  },
+  "root": {
+    "type": "div",
+    "children": [
+      {
+        "type": "div",
+        "props": {
+          "className": "flex w-full flex-col gap-4 p-2"
+        },
+        "children": [
+          {
+            "type": "div",
+            "props": {
+              "className": "flex flex-col gap-y-2"
+            },
+            "children": [
+              {
+                "type": "div",
+                "props": {
+                  "className": "flex items-end gap-2"
+                },
+                "children": [
+                  {
+                    "type": "Select",
+                    "props": {
+                      "className": "min-w-0 flex-1",
+                      "bind": "model",
+                      "label": "Model",
+                      "options": "$data.models ?? []"
+                    }
+                  },
+                  {
+                    "type": "Button",
+                    "props": {
+                      "variant": "ghost",
+                      "icon": "folder-open",
+                      "title": "Open the models folder",
+                      "onClick": {
+                        "call": "ext:open_models"
+                      }
+                    }
+                  },
+                  {
+                    "type": "Button",
+                    "props": {
+                      "variant": "ghost",
+                      "icon": "refresh-cw",
+                      "title": "Refresh the lists",
+                      "onClick": {
+                        "call": "host:state.patch",
+                        "args": {
+                          "refresh": "refresh + 1"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "div",
+                "props": {
+                  "className": "flex items-end gap-2"
+                },
+                "children": [
+                  {
+                    "type": "Select",
+                    "props": {
+                      "className": "min-w-0 flex-1",
+                      "bind": "index",
+                      "label": "Index",
+                      "options": "$data.indexes ?? []"
+                    }
+                  },
+                  {
+                    "type": "Button",
+                    "props": {
+                      "variant": "ghost",
+                      "icon": "folder-open",
+                      "title": "Open the index folder",
+                      "onClick": {
+                        "call": "ext:open_indexes"
+                      }
+                    }
+                  },
+                  {
+                    "type": "Button",
+                    "props": {
+                      "variant": "ghost",
+                      "icon": "refresh-cw",
+                      "title": "Refresh the lists",
+                      "onClick": {
+                        "call": "host:state.patch",
+                        "args": {
+                          "refresh": "refresh + 1"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "div",
+            "props": {
+              "className": "grid grid-cols-12 gap-2"
+            },
+            "children": [
+              {
+                "type": "Radio",
+                "props": {
+                  "className": "col-span-1 mb-auto",
+                  "bind": "pitch_collection_method",
+                  "label": "Pitch Collection Method",
+                  "options": [
+                    {
+                      "value": "harvest",
+                      "label": "Harvest"
+                    },
+                    {
+                      "value": "pm",
+                      "label": "PM"
+                    },
+                    {
+                      "value": "crepe",
+                      "label": "Crepe"
+                    },
+                    {
+                      "value": "rmvpe",
+                      "label": "RMVPE"
+                    },
+                    {
+                      "value": "fcpe",
+                      "label": "FCPE"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "div",
+                "props": {
+                  "className": "cell col-span-5 grid grid-cols-5 items-end gap-2"
+                },
+                "children": [
+                  {
+                    "type": "Slider",
+                    "props": {
+                      "bind": "pitch_up_key",
+                      "label": "Semitone shift",
+                      "min": -24,
+                      "max": 24,
+                      "step": 1,
+                      "orientation": "vertical"
+                    }
+                  },
+                  {
+                    "type": "Slider",
+                    "props": {
+                      "bind": "search_feature_ratio",
+                      "label": "Search Feature Ratio",
+                      "min": 0,
+                      "max": 1,
+                      "step": 0.01,
+                      "decimals": 2,
+                      "orientation": "vertical"
+                    }
+                  },
+                  {
+                    "type": "Slider",
+                    "props": {
+                      "bind": "filter_radius_pitch",
+                      "label": "Filter Radius",
+                      "min": 0,
+                      "max": 10,
+                      "step": 1,
+                      "orientation": "vertical"
+                    }
+                  },
+                  {
+                    "type": "Slider",
+                    "props": {
+                      "bind": "protect_breath_sounds",
+                      "label": "Protect Breath Sounds",
+                      "min": 0,
+                      "max": 0.5,
+                      "step": 0.01,
+                      "decimals": 2,
+                      "orientation": "vertical"
+                    }
+                  },
+                  {
+                    "type": "Slider",
+                    "props": {
+                      "bind": "voice_envelope_normalizaiton",
+                      "label": "Voice Envelope Normalizaiton",
+                      "min": 0,
+                      "max": 1,
+                      "step": 0.01,
+                      "decimals": 2,
+                      "orientation": "vertical"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "div",
+                "props": {
+                  "className": "col-span-6 mb-auto flex flex-col"
+                },
+                "children": [
+                  {
+                    "type": "FileInput",
+                    "props": {
+                      "bind": "original_audio",
+                      "label": "Original Audio"
+                    }
+                  },
+                  {
+                    "type": "Slider",
+                    "props": {
+                      "bind": "resample_sample_rate",
+                      "label": "Resample to",
+                      "min": 0,
+                      "max": 48000,
+                      "step": 100
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "div",
+            "props": {
+              "className": "flex flex-col gap-y-4"
+            },
+            "children": [
+              {
+                "type": "HyperParameters"
+              },
+              {
+                "type": "AudioOutput",
+                "props": {
+                  "label": "RVC Output"
+                }
+              }
+            ]
+          },
+          {
+            "type": "History",
+            "props": {
+              "filter": [
+                "sendToRvc",
+                "sendToRvcVoiceGeneration"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

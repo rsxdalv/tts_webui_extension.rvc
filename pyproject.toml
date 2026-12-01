@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tts_webui_extension.rvc"
-version = "0.0.6"
+version = "0.1.0"
 description = "RVC: Retrieval-based Voice Conversion"
 authors = [
     {name = "rsxdalv"}
@@ -34,6 +34,9 @@ Homepage = "https://github.com/rsxdalv/tts_webui_extension.rvc"
 
 [tool.setuptools]
 include-package-data = true
+
+[tool.setuptools.package-data]
+"tts_webui_extension.rvc" = ["ui/*.json", "ui/*.js"]
 
 [tool.setuptools.packages.find]
 # This will find all namespace packages automatically
