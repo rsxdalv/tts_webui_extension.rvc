@@ -10,6 +10,7 @@ from tts_webui.utils.open_folder import open_folder
 from tts_webui.utils.get_path_from_root import get_path_from_root
 from tts_webui.utils.OpenFolderButton import OpenFolderButton
 
+from .find_index import find_index
 from .get_and_load_hubert import download_rmvpe
 
 from tts_webui.utils.randomize_seed import randomize_seed_ui
@@ -22,6 +23,9 @@ from tts_webui.extensions_loader.decorator_extensions import (
 )
 
 hubert_path = ""
+
+# the index menu's first choice: use the .index in the model's folder
+AUTO_INDEX = "Auto"
 
 
 def get_hubert_path():
@@ -70,13 +74,15 @@ def run_rvc(
     vc = get_vc(model_path + ".pth")
     if pitch_collection_method == "rmvpe":
         download_rmvpe()
+    index_file = resolve_index_file(model_path, index_path)
+    print(f"RVC index: {index_file or 'none'}")
     tgt_sr, audio_opt, times, _ = vc.vc_inference(
         sid=1,
         input_audio_path=Path(original_audio_path),
         f0_up_key=int(pitch_up_key),
         f0_method=pitch_collection_method,
         f0_file=None,
-        index_file=Path(index_path + ".index"),
+        index_file=index_file,  # a str: faiss does not read a Path
         index_rate=index_rate,
         filter_radius=filter_radius,
         resample_sr=resample_sr,
@@ -126,12 +132,19 @@ def get_list(type: str):
         return []
 
 
+def resolve_index_file(model_path: str, index_path: str) -> str:
+    if index_path in (None, "", AUTO_INDEX):
+        return find_index(get_rvc_local_path(model_path, "pth"))
+    # menu values are relative to the checkpoints folder; a full path stays as it is
+    return get_rvc_local_path(index_path, "index")
+
+
 def get_rvc_model_list():
     return get_list("pth")
 
 
 def get_rvc_index_list():
-    return get_list("index")
+    return [AUTO_INDEX] + get_list("index")
 
 
 def rvc_ui_model_or_index_path_ui(label: str):
@@ -143,6 +156,7 @@ def rvc_ui_model_or_index_path_ui(label: str):
             file_path_dropdown = gr.Dropdown(
                 label=label,
                 choices=get_list_fn(),  # type: ignore
+                **({} if label == "Model" else {"value": AUTO_INDEX}),
                 show_label=False,
                 container=False,
             )

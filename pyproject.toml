@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tts_webui_extension.rvc"
-version = "0.1.0"
+version = "0.1.1"
 description = "RVC: Retrieval-based Voice Conversion"
 authors = [
     {name = "rsxdalv"}
