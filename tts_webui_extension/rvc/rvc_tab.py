@@ -10,6 +10,7 @@ from tts_webui.utils.open_folder import open_folder
 from tts_webui.utils.get_path_from_root import get_path_from_root
 from tts_webui.utils.OpenFolderButton import OpenFolderButton
 
+from .compat import patch_rvc
 from .find_index import find_index
 from .get_and_load_hubert import download_rmvpe
 
@@ -45,6 +46,7 @@ def get_hubert_path():
 def get_vc(model_path):
     from rvc.modules.vc.modules import VC
 
+    patch_rvc()
     vc = VC()
     vc.get_vc(model_path)
     return vc
@@ -76,8 +78,9 @@ def run_rvc(
         download_rmvpe()
     index_file = resolve_index_file(model_path, index_path)
     print(f"RVC index: {index_file or 'none'}")
-    tgt_sr, audio_opt, times, _ = vc.vc_inference(
-        sid=1,
+    tgt_sr, audio_opt, times, error = vc.vc_inference(
+        # the first speaker: the only one of a single-voice model, and Applio's have no other
+        sid=0,
         input_audio_path=Path(original_audio_path),
         f0_up_key=int(pitch_up_key),
         f0_method=pitch_collection_method,
@@ -91,6 +94,8 @@ def run_rvc(
         hubert_path=get_hubert_path(),
         # hubert_path="data/models/hubert/hubert_base.pt",
     )
+    if error:  # rvc hands the traceback back instead of raising it
+        raise RuntimeError(error)
     return {"audio_out": (tgt_sr, audio_opt)}
 
 
